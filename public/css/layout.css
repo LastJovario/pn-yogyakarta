@@ -1,0 +1,138 @@
+/**
+ * ====================================================================
+ * SIP-SURAT Pengadilan Negeri Yogyakarta
+ * File: public/css/layout.css
+ * ====================================================================
+ */
+
+.top-navbar {
+    background: linear-gradient(135deg, var(--pn-primary-dark) 0%, var(--pn-primary) 100%);
+    border-bottom: 3px solid var(--pn-gold);
+    height: var(--top-navbar-height);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+}
+
+.brand-logo {
+    height: 42px;
+    width: 42px;
+    object-fit: contain;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: #ffffff;
+    position: fixed;
+    top: var(--top-navbar-height);
+    bottom: 0;
+    left: 0;
+    z-index: 1020;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+    overflow-y: auto;
+    transition: all 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 1.2rem 1.5rem 0.5rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    color: #8a99a8;
+}
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    color: #495057;
+    font-weight: 500;
+    font-size: 0.92rem;
+    border-left: 4px solid transparent;
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
+}
+
+.sidebar .nav-link i {
+    font-size: 1.2rem;
+    margin-right: 0.85rem;
+    color: #6c757d;
+    transition: color 0.2s ease;
+}
+
+.sidebar .nav-link:hover {
+    color: var(--pn-primary);
+    background-color: #f0f7f2;
+    border-left-color: var(--pn-primary-light);
+}
+
+.sidebar .nav-link:hover i {
+    color: var(--pn-primary);
+}
+
+.sidebar .nav-link.active {
+    color: var(--pn-primary);
+    background-color: #e6f4ec;
+    font-weight: 600;
+    border-left-color: var(--pn-gold);
+}
+
+.sidebar .nav-link.active i {
+    color: var(--pn-primary);
+}
+
+.main-wrapper {
+    margin-left: var(--sidebar-width);
+    margin-top: var(--top-navbar-height);
+    padding: 1.8rem;
+    min-height: calc(100vh - var(--top-navbar-height));
+    display: flex;
+    flex-direction: column;
+}
+
+.content-body {
+    flex: 1;
+}
+
+.card-custom {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    background-color: #ffffff;
+}
+
+.card-header-custom {
+    background-color: #ffffff;
+    border-bottom: 1px solid #edf2f0;
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    color: var(--pn-primary-dark);
+    border-radius: 10px 10px 0 0 !important;
+}
+
+.footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.82rem;
+    color: #718096;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        margin-left: calc(-1 * var(--sidebar-width));
+    }
+    
+    .sidebar.show {
+        margin-left: 0;
+    }
+    
+    .main-wrapper {
+        margin-left: 0;
+        padding: 1rem;
+    }
+}
+

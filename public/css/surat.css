@@ -1,0 +1,223 @@
+/**
+ * ====================================================================
+ * SIP-SURAT Pengadilan Negeri Yogyakarta
+ * File: public/css/surat.css
+ * ====================================================================
+ */
+
+.surat-preview-body {
+    background-color: #525659;
+    font-family: 'Times New Roman', Times, serif;
+    padding: 2rem 0;
+    color: #000000;
+}
+
+.surat-body {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 10.5pt;
+    line-height: 1.25;
+    color: #000000;
+}
+
+.surat-paper,
+.paper-sheet {
+    background: #ffffff;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 50px auto 20px;
+    padding: 15mm 20mm;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    font-size: 10.5pt;
+    line-height: 1.25;
+    font-family: 'Times New Roman', Times, serif;
+    color: #000000;
+}
+
+.surat-action-bar,
+.action-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: #2b2e31;
+    padding: 0.75rem 2rem;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.kop-surat-wrapper {
+    width: 100%;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+
+.kop-surat {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 12px auto;
+}
+
+.kop-surat-landscape {
+    max-width: 190mm;
+    margin: 0 auto 10px auto;
+}
+
+.surat-judul,
+.judul-surat {
+    text-align: center;
+    font-size: 12pt;
+    font-weight: bold;
+    text-decoration: underline;
+    margin-top: 6px;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+}
+
+.surat-nomor,
+.nomor-surat {
+    text-align: center;
+    font-size: 11pt;
+    font-weight: bold;
+    margin-bottom: 14px;
+}
+
+.surat-section,
+.section-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+}
+
+.surat-section td,
+.section-table td {
+    vertical-align: top;
+    padding: 1px 0;
+}
+
+.surat-col-label,
+.col-label {
+    width: 95px;
+    white-space: nowrap;
+}
+
+.surat-col-sep,
+.col-sep {
+    width: 15px;
+    text-align: center;
+}
+
+.surat-col-content,
+.col-content {
+    text-align: justify;
+}
+
+.surat-subtable,
+.sub-table,
+.sub-list-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.surat-subtable td,
+.sub-table td,
+.sub-list-table td {
+    vertical-align: top;
+    padding: 1px 0;
+}
+
+.surat-menugaskan,
+.text-menugaskan {
+    text-align: center;
+    font-size: 11pt;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin: 10px 0 6px 0;
+    text-transform: uppercase;
+}
+
+.surat-kepada,
+.kepada-label {
+    margin-bottom: 5px;
+}
+
+.surat-pegawai-grid,
+.pegawai-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+}
+
+.surat-pegawai-grid th,
+.surat-pegawai-grid td,
+.pegawai-grid th,
+.pegawai-grid td {
+    border: 1px solid #000000;
+    padding: 4px 6px;
+    font-size: 10pt;
+    vertical-align: top;
+}
+
+.surat-pegawai-grid th,
+.pegawai-grid th {
+    text-align: center;
+    font-weight: normal;
+}
+
+.surat-closing,
+.closing-text {
+    text-align: justify;
+    margin-top: 10px;
+    margin-bottom: 14px;
+}
+
+.surat-ttd,
+.ttd-container {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    page-break-inside: avoid;
+}
+
+.surat-ttd-cell,
+.ttd-cell {
+    width: 50%;
+    text-align: left;
+    vertical-align: top;
+    padding-left: 20px;
+}
+
+@media print {
+    @page {
+        margin: 1.0cm 1.8cm 1.0cm 1.8cm;
+        size: a4 portrait;
+    }
+
+    body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        color: #000000 !important;
+    }
+
+    .surat-action-bar,
+    .action-bar {
+        display: none !important;
+    }
+
+    .surat-paper,
+    .paper-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+    }
+
+    .surat-ttd,
+    .ttd-container {
+        page-break-inside: avoid;
+    }
+}
+

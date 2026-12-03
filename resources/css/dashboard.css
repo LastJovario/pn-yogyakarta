@@ -1,0 +1,83 @@
+/**
+ * ====================================================================
+ * SIP-SURAT Pengadilan Negeri Yogyakarta
+ * File: resources/css/dashboard.css
+ * Deskripsi: Komponen tampilan dashboard (Banner, Shortcut, Kartu Statistik, & Tabel Notifikasi).
+ * ====================================================================
+ */
+
+/* Banner Sambutan Dashboard */
+.dashboard-welcome-banner {
+    background: linear-gradient(to right, #ffffff, #f7faf8);
+    border-left: 4px solid var(--pn-gold, #d4af37) !important;
+}
+
+.dashboard-banner-logo {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+}
+
+/* Tombol Aksi Cepat (Quick Action Bar) */
+.quick-action-btn {
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quick-action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1) !important;
+}
+
+.quick-action-btn i {
+    font-size: 1.5rem;
+    margin-right: 0.5rem;
+}
+
+/* Kartu Statistik & Metrik */
+.stat-card {
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.stat-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+/* Badge Status Jatuh Tempo KGB */
+.badge-overdue {
+    background-color: #dc3545;
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+.badge-upcoming {
+    background-color: var(--pn-gold, #d4af37);
+    color: #1a1a1a;
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+/* Riwayat Surat Terbaru */
+.recent-archive-item {
+    transition: background-color 0.15s ease;
+}
+
+.recent-archive-item:hover {
+    background-color: #f8faf9;
+}
+

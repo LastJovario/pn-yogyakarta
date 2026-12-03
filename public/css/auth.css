@@ -1,0 +1,83 @@
+/**
+ * ====================================================================
+ * SIP-SURAT Pengadilan Negeri Yogyakarta
+ * File: public/css/auth.css
+ * ====================================================================
+ */
+
+body.auth-page {
+    background: linear-gradient(135deg, #002e13 0%, #004d20 50%, #0f3d23 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    padding: 1.5rem;
+    margin: 0;
+}
+
+.login-card {
+    max-width: 440px;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    border: 2px solid var(--pn-gold, #d4af37);
+}
+
+.login-header {
+    background: linear-gradient(to bottom, #fdfefe, #f4fbf6);
+    padding: 2.2rem 1.8rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.logo-login {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 0.8rem;
+    object-fit: contain;
+}
+
+.login-title {
+    font-weight: 700;
+    color: var(--pn-primary, #004d20);
+    margin-bottom: 0.25rem;
+}
+
+.login-subtitle {
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+    color: #6c757d;
+    font-weight: 600;
+}
+
+.login-desc {
+    color: #6c757d;
+    font-size: 0.78rem;
+    margin-top: 0.25rem;
+    margin-bottom: 0;
+}
+
+.btn-login {
+    background-color: var(--pn-primary, #004d20);
+    border-color: var(--pn-primary, #004d20);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.btn-login:hover,
+.btn-login:focus {
+    background-color: var(--pn-primary-dark, #003616);
+    border-color: var(--pn-primary-dark, #003616);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 77, 32, 0.3);
+}
+
+.form-floating:focus-within {
+    z-index: 2;
+}
+

@@ -1,0 +1,14 @@
+/**
+ * ====================================================================
+ * SIP-SURAT Pengadilan Negeri Yogyakarta
+ * File: resources/css/app.css
+ * Deskripsi: Master stylesheet aplikasi yang mengimpor seluruh modul CSS.
+ * ====================================================================
+ */
+
+@import './global.css';
+@import './layout.css';
+@import './auth.css';
+@import './dashboard.css';
+@import './surat.css';
+@import './print.css';

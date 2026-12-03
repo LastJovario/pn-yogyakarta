@@ -1,0 +1,88 @@
+/**
+ * ====================================================================
+ * SIP-SURAT Pengadilan Negeri Yogyakarta
+ * File: public/css/print.css
+ * ====================================================================
+ */
+
+@page {
+    size: A4 portrait;
+    margin: 1.0cm 1.8cm 1.0cm 1.8cm;
+}
+
+@media print {
+    *,
+    *::before,
+    *::after {
+        background: transparent !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+
+    html,
+    body {
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: 'Times New Roman', Times, serif !important;
+        font-size: 10.5pt !important;
+        line-height: 1.25 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .action-bar,
+    .surat-action-bar,
+    .top-navbar,
+    .navbar,
+    .sidebar,
+    .footer,
+    .btn,
+    .btn-action,
+    .no-print {
+        display: none !important;
+    }
+
+    .paper-sheet,
+    .surat-paper {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+    }
+
+    .ttd-container,
+    .surat-ttd,
+    .ttd-table {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .kop-surat {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        margin: 0 auto 12px auto !important;
+    }
+
+    .pegawai-grid,
+    .surat-pegawai-grid {
+        border-color: #000000 !important;
+    }
+
+    .pegawai-grid th,
+    .pegawai-grid td,
+    .surat-pegawai-grid th,
+    .surat-pegawai-grid td {
+        border: 1px solid #000000 !important;
+    }
+}
+

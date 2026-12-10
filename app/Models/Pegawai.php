@@ -191,7 +191,7 @@ class Pegawai extends Model
      */
     public function getNipFormattedAttribute(): string
     {
-        $nip = preg_replace('/[^0-9]/', '', (string) $this->nip);
+        $nip = preg_replace('/[^0-9]/', '', (string) $this->nip) ?? '';
         if (strlen($nip) === 18) {
             return substr($nip, 0, 8) . ' ' . substr($nip, 8, 6) . ' ' . substr($nip, 14, 1) . ' ' . substr($nip, 15, 3);
         }
@@ -203,7 +203,7 @@ class Pegawai extends Model
      */
     public function getGajiPokokFormattedAttribute(): string
     {
-        return 'Rp ' . number_format($this->gaji_pokok_terakhir ?? 0, 0, ',', '.');
+        return 'Rp ' . number_format((float) ($this->gaji_pokok_terakhir ?? 0), 0, ',', '.');
     }
 
     /**
@@ -250,11 +250,11 @@ class Pegawai extends Model
             return Carbon::parse($this->tanggal_lahir);
         }
 
-        $nip = preg_replace('/[^0-9]/', '', (string) $this->nip);
+        $nip = preg_replace('/[^0-9]/', '', (string) $this->nip) ?? '';
         if (strlen($nip) >= 8) {
             $tglStr = substr($nip, 0, 8);
             try {
-                return Carbon::createFromFormat('Ymd', $tglStr);
+                return Carbon::createFromFormat('Ymd', $tglStr) ?: null;
             } catch (\Throwable $e) {
                 return null;
             }

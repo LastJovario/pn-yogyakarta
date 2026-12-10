@@ -66,7 +66,7 @@
                         </div>
                     </div>
 
-                    @if($tab === 'kasubag' && Auth::user()->can('approveKasubag', $item))
+                    @if($tab === 'kasubag' && \Illuminate\Support\Facades\Gate::allows('approveKasubag', $item))
                         <form action="{{ route('pensiun.transition', $item) }}" method="POST" class="row g-2 align-items-end border-top pt-2 mt-2">
                             @csrf
                             <div class="col-md-6">
@@ -77,7 +77,7 @@
                                 <button type="submit" name="target_status" value="{{ \App\Models\PengajuanPensiun::STATUS_PERBAIKAN }}" class="btn btn-warning btn-sm">Kembalikan</button>
                             </div>
                         </form>
-                    @elseif($tab === 'pimpinan' && Auth::user()->can('approvePimpinan', $item))
+                    @elseif($tab === 'pimpinan' && \Illuminate\Support\Facades\Gate::allows('approvePimpinan', $item))
                         <form action="{{ route('pensiun.transition', $item) }}" method="POST" class="row g-2 align-items-end border-top pt-2 mt-2">
                             @csrf
                             <div class="col-md-3">
@@ -97,7 +97,7 @@
                                 <button type="submit" name="target_status" value="{{ \App\Models\PengajuanPensiun::STATUS_PERBAIKAN }}" class="btn btn-warning btn-sm">Revisi</button>
                             </div>
                         </form>
-                    @elseif($tab === 'eksternal' && Auth::user()->can('trackExternal', $item))
+                    @elseif($tab === 'eksternal' && \Illuminate\Support\Facades\Gate::allows('trackExternal', $item))
                         <form action="{{ route('pensiun.transition', $item) }}" method="POST" class="row g-2 align-items-end border-top pt-2 mt-2">
                             @csrf
                             <div class="col-md-3">

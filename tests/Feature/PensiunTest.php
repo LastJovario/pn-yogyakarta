@@ -267,7 +267,7 @@ class PensiunTest extends TestCase
             $storeRes->assertRedirect(route('pensiun.show', $pengajuan));
 
             // Verifikasi kolom pegawai tidak berubah saat inisiasi
-            $pegawaiFresh = $pegawai->fresh();
+            $pegawaiFresh = $pegawai->fresh() ?? $pegawai;
             $this->assertSame($originalGolongan, $pegawaiFresh->golongan);
             $this->assertSame($originalPangkat, $pegawaiFresh->pangkat);
             $this->assertSame($originalJabatan, $pegawaiFresh->jabatan);
@@ -298,7 +298,7 @@ class PensiunTest extends TestCase
             // 4. Submit & Verifikasi Operator
             $this->actingAs($ownerUser)->post(route('pensiun.submit', $pengajuan))
                 ->assertRedirect(route('pensiun.show', $pengajuan));
-            $this->assertSame(PengajuanPensiun::STATUS_DIAJUKAN, $pengajuan->fresh()->status_pengajuan);
+            $this->assertSame(PengajuanPensiun::STATUS_DIAJUKAN, $pengajuan->fresh()?->status_pengajuan);
 
             foreach ($pengajuan->dokumen()->where('is_wajib', true)->get() as $doc) {
                 $this->actingAs($operator)->post(route('pensiun.dokumen.verify', [$pengajuan, $doc]), [
@@ -306,13 +306,13 @@ class PensiunTest extends TestCase
                     'catatan_verifikator' => 'Dokumen valid',
                 ])->assertRedirect(route('pensiun.review', $pengajuan));
             }
-            $this->assertSame(PengajuanPensiun::STATUS_VERIFIKASI_OPERATOR, $pengajuan->fresh()->status_pengajuan);
+            $this->assertSame(PengajuanPensiun::STATUS_VERIFIKASI_OPERATOR, $pengajuan->fresh()?->status_pengajuan);
 
             // 5. Transisi lompat harus ditolak
             $workflow = app(PensiunWorkflowService::class);
             $rejectedJump = false;
             try {
-                $workflow->transition($pengajuan->fresh(), PengajuanPensiun::STATUS_DISETUJUI, $admin, 'Lompat');
+                $workflow->transition($pengajuan->fresh() ?? $pengajuan, PengajuanPensiun::STATUS_DISETUJUI, $admin, 'Lompat');
             } catch (DomainException $e) {
                 $rejectedJump = true;
             }
@@ -342,7 +342,7 @@ class PensiunTest extends TestCase
                 'catatan' => 'SK Pensiun Terbit',
             ])->assertRedirect();
 
-            $this->assertSame(PengajuanPensiun::STATUS_DISETUJUI, $pengajuan->fresh()->status_pengajuan);
+            $this->assertSame(PengajuanPensiun::STATUS_DISETUJUI, $pengajuan->fresh()?->status_pengajuan);
             $this->assertGreaterThanOrEqual(7, $pengajuan->logApproval()->count());
 
             // 7. Generator 3 PDF resmi (DPCP, Surat Pengantar, Surat Pernyataan)

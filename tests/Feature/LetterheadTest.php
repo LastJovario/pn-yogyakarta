@@ -28,7 +28,7 @@ class LetterheadTest extends TestCase
         $kopPath = public_path('assets/images/KOPSURAT.jpg');
         $this->assertFileExists($kopPath, 'Aset utama public/assets/images/KOPSURAT.jpg harus tersedia.');
         $this->expectedBase64 = app(SuratLetterheadService::class)->toBase64DataUri();
-        $this->expectedSha256 = hash_file('sha256', $kopPath);
+        $this->expectedSha256 = (string) hash_file('sha256', $kopPath);
     }
 
     public function test_pdf_surat_kgb_and_surat_tugas_embed_kopsurat_jpg_without_legacy_kop(): void
@@ -335,7 +335,7 @@ class LetterheadTest extends TestCase
         $foundPng = false;
 
         for ($i = 0; $i < $zip->numFiles; $i++) {
-            $name = $zip->getNameIndex($i);
+            $name = (string) $zip->getNameIndex($i);
             if (str_starts_with($name, 'word/media/')) {
                 $bytes = $zip->getFromIndex($i);
                 if (str_ends_with(strtolower($name), '.png')) {

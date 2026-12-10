@@ -114,7 +114,7 @@
                                     <a href="{{ route('pegawai.edit', $pegawai->id) }}" class="btn btn-outline-primary" title="Edit Data">
                                         <i class="bi bi-pencil"></i>
                                     </a>
-                                    <button type="button" class="btn btn-outline-danger" title="Hapus Data" onclick="confirmDelete('delete-form-{{ $pegawai->id }}', '{{ addslashes($pegawai->nama_lengkap) }}')">
+                                    <button type="button" class="btn btn-outline-danger" title="Hapus Data" data-delete-form="delete-form-{{ $pegawai->id }}" data-delete-name="{{ $pegawai->nama_lengkap }}">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>

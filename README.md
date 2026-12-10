@@ -1,37 +1,45 @@
 # Sistem Otomatisasi Surat PN Yogyakarta
 
-Aplikasi internal Pengadilan Negeri Yogyakarta untuk mengelola data pegawai, referensi gaji PNS, pembuatan surat dinas, dan arsip surat.
+Aplikasi web internal **Pengadilan Negeri Yogyakarta Kelas I A Khusus** berbasis **Laravel 12** dan **PHP 8.2+** untuk pengelolaan data pegawai, acuan gaji PNS, monitoring kepegawaian, otomatisasi surat dinas (PDF & DOCX), pengajuan berjenjang KPPI serta Pensiun PNS, dan pengarsipan surat.
 
-## Fitur utama
+## Dokumentasi Lengkap
 
-- Login pengguna internal.
-- Administrasi data pegawai: tambah, ubah, lihat, cari, dan hapus.
-- Referensi serta simulasi gaji PNS berdasarkan PP No. 5 Tahun 2024.
-- Pembuatan surat Kenaikan Gaji Berkala (KGB) dalam PDF dan DOCX.
-- Pembuatan Surat Tugas untuk satu atau beberapa pegawai.
-- Pembuatan surat usulan Kenaikan Pangkat.
-- Arsip surat yang dapat diunduh ulang dan dihapus.
-- Dashboard statistik serta pengingat pegawai yang mendekati KGB.
+- **[Arsitektur Sistem](docs/ARSITEKTUR_SISTEM.md)** — Stack terverifikasi, struktur direktori, alur end-to-end, skema/relasi database, state machine workflow, dan catatan teknis.
+- **[Panduan Penggunaan dan Setup](docs/PENGGUNAAN.md)** — Prasyarat, setup lokal, konfigurasi database, manajemen peran/akun, panduan fitur aktual, dan pengelolaan penyimpanan dokumen.
+- **[Pemeliharaan dan Troubleshooting](docs/MAINTENANCE.md)** — Prosedur backup, perintah cache/maintenance/log, panduan perubahan aman (migrasi, role, aturan, template surat, seeder), dan penyelesaian kendala umum.
 
-## Kebutuhan sistem
+## Fitur Aktual
 
-- XAMPP (Apache, MySQL, dan PHP 8.2 atau lebih baru).
-- Composer.
-- Node.js dan npm.
+- **Autentikasi Internal** (`/login`, `/logout`): login sesi menggunakan `username` atau `email`.
+- **Dashboard** (`/`, `/dashboard`): ringkasan statistik pegawai, arsip surat, pengingat jatuh tempo KGB (≤ 90 hari), dan riwayat surat terbaru.
+- **Administrasi Pegawai** (`/pegawai`): tambah, ubah, lihat detail, filter, cari, dan hapus data pegawai (NIP 18 digit), termasuk auto-lookup gaji pokok PP No. 5 Tahun 2024 serta proyeksi KGB.
+- **Referensi & Simulasi Gaji PNS** (`/gaji`, `/gaji/simulasi`): tabel acuan 272 tangga gaji pokok berdasarkan PP No. 5 Tahun 2024 dan kalkulator lookup cepat.
+- **Monitoring KGB & Pensiun** (`/monitoring/kgb`, `/monitoring/pensiun`): pemantauan jatuh tempo KGB, BUP/radar pensiun (H-6, H-12, sudah BUP), dan ekspor laporan PDF & DOCX.
+- **Otomatisasi Surat KGB** (`/surat/kgb`): kalkulasi otomatis MKG +2 tahun & gaji baru PP 5/2024, cetak PDF (Dompdf) dan DOCX (PHPWord), otomatis masuk arsip.
+- **Otomatisasi Surat Tugas** (`/surat/tugas`): penugasan satu atau banyak pegawai dengan moda `offline`, `online`, atau `hybrid` (2 sesi), cetak PDF & DOCX, otomatis masuk arsip.
+- **Pengajuan KPPI — Kenaikan Pangkat Penyesuaian Ijazah** (`/kppi`): pemeriksa kelayakan otomatis (Perka BKN 33/2011, Perban BKN 4/2025, PermenPANRB 1/2023, ketentuan Hakim), kalkulator TMT tanggal 1 setiap bulan (buffer 14 hari), unggah & preview PDF privat, review split-screen, workflow persetujuan 10 tahap + tracking PT/SIASN, cetak Surat Pengantar & Uraian Tugas (PDF/DOCX), serta ekspor monitoring (PDF/DOCX/CSV).
+- **Pengajuan Pensiun PNS** (`/pensiun`): layanan pensiun `BUP`, `APS`, `UZUR`, dan `JANDA_DUDA`, evaluasi BUP berbasis `ref_bup_pensiun` (dengan status `REVIEW_MANUAL` bila perlu validasi), input keluarga/DPCP, unggah & preview PDF privat, review split-screen, workflow 10 tahap + tracking PT/SIASN, serta cetak DPCP, Surat Pengantar, dan Surat Pernyataan Bebas Hukdis & Pidana (PDF/DOCX).
+- **Arsip Surat** (`/arsip`): filter berdasarkan jenis surat (`KGB`, `SURAT_TUGAS`, `KENAIKAN_PANGKAT`, `PENSIUN`) dan tahun, unduh ulang PDF/DOCX, serta hapus arsip beserta file fisiknya.
 
-## Menjalankan proyek
+## Prasyarat
 
-1. Jalankan **Apache** dan **MySQL** dari XAMPP Control Panel.
-2. Buat database MySQL bernama `db_pn_yogyakarta`.
-3. Impor file [`database.sql`](database.sql) melalui phpMyAdmin, atau jalankan migrasi dan seeder berikut:
+- **PHP** `^8.2` (misalnya melalui XAMPP) dengan ekstensi `pdo_mysql`, `xml`, `dom`, `zip`, `gd`, `mbstring`, `fileinfo`, `openssl`.
+- **MySQL / MariaDB** (disarankan untuk operasional penuh; lihat catatan SQLite di [Panduan Penggunaan](docs/PENGGUNAAN.md)).
+- **Composer**.
+- **Node.js & npm** (opsional untuk `npm run build` / `composer dev`; tampilan aktif memuat CSS statis di `public/css/` dan pustaka UI melalui CDN).
+
+## Mulai Cepat (Lokal)
+
+1. Jalankan **Apache** dan **MySQL** (mis. dari XAMPP Control Panel), lalu buat database MySQL `db_pn_yogyakarta`.
+2. Siapkan dependensi dan file `.env`:
 
    ```powershell
-   php artisan migrate:fresh --seed
+   composer install
+   copy .env.example .env
+   php artisan key:generate
    ```
 
-   > Perintah ini menghapus seluruh tabel pada database yang dipakai. Jangan gunakan pada database produksi.
-
-4. Pastikan konfigurasi `.env` memakai database yang benar:
+3. Sesuaikan koneksi database MySQL pada `.env` (`.env.example` secara default memakai `DB_CONNECTION=sqlite`):
 
    ```env
    DB_CONNECTION=mysql
@@ -42,72 +50,47 @@ Aplikasi internal Pengadilan Negeri Yogyakarta untuk mengelola data pegawai, ref
    DB_PASSWORD=
    ```
 
-5. Jika dependensi belum tersedia, jalankan:
+4. Jalankan migrasi dan seeder pada database kosong:
 
    ```powershell
-   composer install
-   npm install
-   php artisan key:generate
+   php artisan migrate
+   php artisan db:seed
    ```
 
-6. Jalankan server Laravel pada terminal pertama:
+   > **Peringatan:** Jangan menjalankan `php artisan migrate:fresh --seed` pada database yang sudah berisi data aktif karena akan menghapus seluruh tabel dan data. `RefGajiPnsSeeder` juga melakukan `truncate()` pada tabel `ref_gaji_pns`, dan `database.sql` adalah dump lama yang belum mencakup tabel/kolom KPPI & Pensiun.
+
+5. Jalankan server lokal Laravel:
 
    ```powershell
    php artisan serve
    ```
 
-7. Jalankan Vite pada terminal kedua:
+   Buka aplikasi di `http://127.0.0.1:8000`. (Jika perlu menjalankan server, queue, pail, dan Vite bersamaan saat pengembangan, tersedia `composer dev` setelah `npm install`.)
 
-   ```powershell
-   npm run dev
-   ```
+## Akun Awal Pengembangan & Penambahan Pengguna
 
-8. Buka aplikasi di `http://127.0.0.1:8000`.
+`UserSeeder` menyediakan akun awal pengembangan (`admin` dan `operator`; lihat `database/seeders/UserSeeder.php`). **Ganti kata sandi awal sebelum digunakan di luar lingkungan pengembangan lokal.**
 
-## Akun awal pengembangan
+Aplikasi tidak memiliki halaman registrasi user. Untuk menambahkan pengguna baru (termasuk peran `kasubag`, `pimpinan`, atau `pegawai`) atau menautkan akun ke data pegawai, gunakan `php artisan tinker` seperti dijelaskan di [docs/PENGGUNAAN.md](docs/PENGGUNAAN.md#43-menambahkan-akun-pengguna-baru-via-tinker).
 
-| Username | Kata sandi | Peran |
-| --- | --- | --- |
-| `admin` | `password123` | Administrator Kepegawaian |
-| `operator` | `password123` | Operator Subbag Kepegawaian |
-
-Ganti kata sandi awal sebelum aplikasi digunakan di luar lingkungan pengembangan.
-
-## Struktur penting
+## Struktur Ringkas
 
 ```text
-app/Http/Controllers/  Logika fitur aplikasi
-app/Models/            Model Pegawai, Referensi Gaji, Arsip Surat, dan User
-database/              Migrasi, seeder, serta database.sql
-resources/views/       Tampilan Blade
-routes/web.php         Daftar URL aplikasi
-storage/app/public/    Berkas PDF dan DOCX surat yang dihasilkan
+app/Http/Controllers/  Controller modul (Auth, Dashboard, Pegawai, Gaji, Monitoring, Surat, KPPI, Pensiun, Arsip)
+app/Http/Requests/     FormRequest validasi KPPI & Pensiun
+app/Policies/          Otorisasi PengajuanKppi & PengajuanPensiun
+app/Services/          Rule engine & workflow KPPI/Pensiun, SuratLetterheadService, SuratDocxGeneratorService
+app/Models/            13 model Eloquent domain aplikasi
+database/              18 migrasi, 6 seeder, dan dump lama database.sql
+docs/                  Dokumentasi arsitektur, penggunaan, dan pemeliharaan
+public/                Aset publik (public/css/, public/assets/images/KOPSURAT.jpg & pn.png)
+resources/views/       Tampilan Blade & 10 template PDF
+routes/web.php         Seluruh route web dan endpoint JSON internal
+storage/app/private/   Unggahan PDF privat KPPI & Pensiun serta direktori temporer PHPWord/DOCX
+storage/app/public/    Berkas surat PDF & DOCX yang diarsipkan
+tests/                 Pengujian otomatis PHPUnit (SQLite in-memory via phpunit.xml)
 ```
 
-## Catatan pengembangan
+## Catatan Pengujian
 
-- Jalankan `php artisan route:list` untuk melihat seluruh URL aplikasi.
-- Jalankan `php artisan test` hanya dengan database testing terpisah; beberapa pengujian membangun ulang database.
-- Berkas PDF/DOCX yang dibuat aplikasi dicatat melalui menu **Arsip Surat**.
-
-## Menambahkan Pengguna Login
-
-Pastikan konfigurasi database sudah benar dan migrasi sudah dijalankan. Dari terminal di folder proyek, buka Laravel Tinker:
-
-```bash
-php artisan tinker
-```
-
-Buat pengguna baru:
-
-```php
-App\Models\User::create([
-    'name' => 'Pengguna Baru',
-    'username' => 'pengguna1',
-    'email' => 'pengguna1@example.com',
-    'password' => 'PasswordAman123',
-    'role' => 'user',
-]);
-```
-
-Ketik `exit` untuk keluar dari Tinker. Pengguna dapat masuk menggunakan `username` atau `email` beserta password yang dibuat. Pastikan username dan email belum digunakan, dan sesuaikan nilai `role` dengan peran yang berlaku di aplikasi.
+Jalankan `php artisan test` (memakai SQLite `:memory:` sesuai `phpunit.xml`, namun pastikan tidak ada override environment ke database produksi). Detail cakupan dan catatan pengujian tersedia di [docs/MAINTENANCE.md](docs/MAINTENANCE.md).

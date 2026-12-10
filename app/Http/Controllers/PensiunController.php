@@ -17,15 +17,19 @@ use App\Services\PensiunRuleEngineService;
 use App\Services\PensiunWorkflowService;
 use App\Services\SuratDocxGeneratorService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Barryvdh\DomPDF\PDF as DomPdf;
 use Carbon\Carbon;
 use DomainException;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use PhpOffice\PhpWord\PhpWord;
 
 class PensiunController extends Controller
 {
@@ -40,7 +44,7 @@ class PensiunController extends Controller
 
     public function index(Request $request)
     {
-        $user = Auth::user();
+        $user = $this->authUser();
         $query = PengajuanPensiun::with(['pegawai', 'dokumen', 'keluarga']);
 
         if (!$user->isPensiunStaff()) {
@@ -106,7 +110,7 @@ class PensiunController extends Controller
 
     public function create(Request $request)
     {
-        $user = Auth::user();
+        $user = $this->authUser();
 
         if ($user->isPensiunStaff()) {
             $pegawaiList = Pegawai::orderBy('nama_lengkap')->get();
@@ -143,7 +147,7 @@ class PensiunController extends Controller
         ]);
 
         $pegawai = Pegawai::findOrFail($validated['pegawai_id']);
-        $user = Auth::user();
+        $user = $this->authUser();
 
         if (!$user->isPensiunStaff() && (int) $pegawai->user_id !== (int) $user->id) {
             abort(403, 'Anda tidak berhak memeriksa kelayakan pensiun pegawai lain.');
@@ -182,7 +186,7 @@ class PensiunController extends Controller
             ]
         );
 
-        $user = Auth::user();
+        $user = $this->authUser();
 
         $pengajuan = DB::transaction(function () use ($validated, $pegawai, $evaluation, $user) {
             $pengajuan = PengajuanPensiun::create([
@@ -272,6 +276,9 @@ class PensiunController extends Controller
         }
 
         $file = $request->file('file');
+        if (!$file instanceof UploadedFile) {
+            return back()->with('error', 'Berkas PDF tidak valid.');
+        }
         $handle = fopen($file->getRealPath(), 'rb');
         $header = $handle ? fread($handle, 5) : '';
         if ($handle) {
@@ -344,7 +351,10 @@ class PensiunController extends Controller
 
         $downloadName = $pengajuan->nomor_registrasi . '_' . $dokumen->kode_dokumen . '.pdf';
 
-        return Storage::disk('local')->download($dokumen->file_path, $downloadName, [
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk->download($dokumen->file_path, $downloadName, [
             'Content-Type' => 'application/pdf',
             'X-Content-Type-Options' => 'nosniff',
         ]);
@@ -358,7 +368,7 @@ class PensiunController extends Controller
             $this->workflow->transition(
                 $pengajuan,
                 PengajuanPensiun::STATUS_DIAJUKAN,
-                Auth::user(),
+                $this->authUser(),
                 $request->input('catatan') ?: 'Berkas pensiun diajukan untuk verifikasi Operator Kepegawaian.'
             );
 
@@ -394,7 +404,7 @@ class PensiunController extends Controller
             $this->workflow->verifyDocument(
                 $dokumen,
                 $request->input('status_verifikasi'),
-                Auth::user(),
+                $this->authUser(),
                 $request->input('catatan_verifikator')
             );
 
@@ -407,7 +417,7 @@ class PensiunController extends Controller
 
     public function approvalQueue(Request $request)
     {
-        if (!Auth::user()->isPensiunStaff()) {
+        if (!$this->authUser()->isPensiunStaff()) {
             abort(403, 'Halaman antrean persetujuan pensiun hanya untuk staf/pejabat kepegawaian.');
         }
 
@@ -474,7 +484,7 @@ class PensiunController extends Controller
             $this->workflow->transition(
                 $pengajuan,
                 $target,
-                Auth::user(),
+                $this->authUser(),
                 $validated['catatan'] ?? null,
                 $extra
             );
@@ -500,7 +510,7 @@ class PensiunController extends Controller
             ->setPaper('a4', 'portrait')
             ->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true, 'defaultFont' => 'times']);
 
-        $fileName = 'DPCP_Pensiun_' . preg_replace('/[^A-Za-z0-9]/', '_', $pengajuan->pegawai->nip) . '_' . date('Ymd_His') . '.pdf';
+        $fileName = 'DPCP_Pensiun_' . (preg_replace('/[^A-Za-z0-9]/', '_', (string) $pengajuan->pegawai->nip) ?? 'tanpa_nip') . '_' . date('Ymd_His') . '.pdf';
 
         if ($request->boolean('archive', true)) {
             $this->archiveGeneratedPdf($pdf, $fileName, $pengajuan, $nomorSurat, 'DPCP_PENSIUN', 'Formulir DPCP Pensiun a.n. ' . $pengajuan->pegawai->nama_lengkap, $tanggalSurat);
@@ -519,7 +529,7 @@ class PensiunController extends Controller
         [$data, $nomorSurat, $tanggalSurat] = $this->prepareDpcpData($request, $pengajuan);
 
         $phpWord = $this->docxGenerator->buildPensiunDpcp($data);
-        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($pengajuan->pegawai?->nip ?: 'tanpa_nip'));
+        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($pengajuan->pegawai?->nip ?: 'tanpa_nip')) ?? 'tanpa_nip';
         $fileName = 'DPCP_Pensiun_' . $nipSlug . '_' . date('Ymd_His') . '.docx';
 
         if ($request->boolean('archive', true)) {
@@ -546,7 +556,7 @@ class PensiunController extends Controller
             ->setPaper('a4', 'portrait')
             ->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true, 'defaultFont' => 'times']);
 
-        $fileName = 'Surat_Pengantar_Pensiun_' . preg_replace('/[^A-Za-z0-9]/', '_', $pengajuan->pegawai->nip) . '_' . date('Ymd_His') . '.pdf';
+        $fileName = 'Surat_Pengantar_Pensiun_' . (preg_replace('/[^A-Za-z0-9]/', '_', (string) $pengajuan->pegawai->nip) ?? 'tanpa_nip') . '_' . date('Ymd_His') . '.pdf';
 
         if ($request->boolean('archive', true)) {
             $this->archiveGeneratedPdf($pdf, $fileName, $pengajuan, $nomorSurat, 'SURAT_PENGANTAR_PENSIUN', 'Surat Pengantar Usul Pensiun a.n. ' . $pengajuan->pegawai->nama_lengkap, $tanggalSurat);
@@ -565,7 +575,7 @@ class PensiunController extends Controller
         [$data, $nomorSurat, $tanggalSurat] = $this->prepareSuratPengantarData($request, $pengajuan);
 
         $phpWord = $this->docxGenerator->buildPensiunSuratPengantar($data);
-        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($pengajuan->pegawai?->nip ?: 'tanpa_nip'));
+        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($pengajuan->pegawai?->nip ?: 'tanpa_nip')) ?? 'tanpa_nip';
         $fileName = 'Surat_Pengantar_Pensiun_' . $nipSlug . '_' . date('Ymd_His') . '.docx';
 
         if ($request->boolean('archive', true)) {
@@ -592,7 +602,7 @@ class PensiunController extends Controller
             ->setPaper('a4', 'portrait')
             ->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true, 'defaultFont' => 'times']);
 
-        $fileName = 'Surat_Pernyataan_Hukdis_Pidana_' . preg_replace('/[^A-Za-z0-9]/', '_', $pengajuan->pegawai->nip) . '_' . date('Ymd_His') . '.pdf';
+        $fileName = 'Surat_Pernyataan_Hukdis_Pidana_' . (preg_replace('/[^A-Za-z0-9]/', '_', (string) $pengajuan->pegawai->nip) ?? 'tanpa_nip') . '_' . date('Ymd_His') . '.pdf';
 
         if ($request->boolean('archive', true)) {
             $this->archiveGeneratedPdf($pdf, $fileName, $pengajuan, $nomorSurat, 'SURAT_PERNYATAAN_HUKDIS_PIDANA', 'Surat Pernyataan Bebas Hukdis & Pidana a.n. ' . $pengajuan->pegawai->nama_lengkap, $tanggalSurat);
@@ -611,7 +621,7 @@ class PensiunController extends Controller
         [$data, $nomorSurat, $tanggalSurat] = $this->prepareSuratPernyataanData($request, $pengajuan);
 
         $phpWord = $this->docxGenerator->buildPensiunSuratPernyataan($data);
-        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($pengajuan->pegawai?->nip ?: 'tanpa_nip'));
+        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($pengajuan->pegawai?->nip ?: 'tanpa_nip')) ?? 'tanpa_nip';
         $fileName = 'Surat_Pernyataan_Hukdis_Pidana_' . $nipSlug . '_' . date('Ymd_His') . '.docx';
 
         if ($request->boolean('archive', true)) {
@@ -694,7 +704,7 @@ class PensiunController extends Controller
         return [$data, $nomorSurat, $tanggalSurat];
     }
 
-    private function archiveGeneratedDocx($phpWord, string $fileName, PengajuanPensiun $pengajuan, string $nomorSurat, string $docType, string $perihal, Carbon $tanggalSurat): string
+    private function archiveGeneratedDocx(PhpWord $phpWord, string $fileName, PengajuanPensiun $pengajuan, string $nomorSurat, string $docType, string $perihal, Carbon $tanggalSurat): string
     {
         $relativeFolder = 'surat_pensiun';
         $docxFilePath = $relativeFolder . '/' . $fileName;
@@ -738,7 +748,7 @@ class PensiunController extends Controller
         return $docxFilePath;
     }
 
-    private function archiveGeneratedPdf($pdf, string $fileName, PengajuanPensiun $pengajuan, string $nomorSurat, string $docType, string $perihal, Carbon $tanggalSurat): void
+    private function archiveGeneratedPdf(DomPdf $pdf, string $fileName, PengajuanPensiun $pengajuan, string $nomorSurat, string $docType, string $perihal, Carbon $tanggalSurat): void
     {
         $relativeFolder = 'surat_pensiun';
         $fullFolderPath = storage_path('app/public/' . $relativeFolder);
@@ -785,7 +795,7 @@ class PensiunController extends Controller
 
     private function authorizeAnyStaff(): void
     {
-        if (!Auth::user()->isPensiunStaff()) {
+        if (!$this->authUser()->isPensiunStaff()) {
             abort(403, 'Hanya operator/pejabat kepegawaian yang dapat mengembalikan atau menolak pengajuan.');
         }
     }

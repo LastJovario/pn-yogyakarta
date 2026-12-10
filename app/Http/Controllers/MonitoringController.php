@@ -212,7 +212,7 @@ class MonitoringController extends Controller
             $statusBadge = 'bg-secondary';
             $statusText = 'Masih Panjang (> 5 Tahun)';
 
-            if ($tmtPensiun) {
+            if ($tmtPensiun && $tanggalPersiapan) {
                 if ($tmtPensiun->lte($today)) {
                     $statusPensiun = 'sudah_bup';
                     $statusBadge = 'bg-dark text-white';
@@ -348,7 +348,7 @@ class MonitoringController extends Controller
             $statusPensiun = 'panjang';
             $statusText = 'Masih Panjang (> 5 Tahun)';
 
-            if ($tmtPensiun) {
+            if ($tmtPensiun && $tanggalPersiapan) {
                 if ($tmtPensiun->lte($today)) {
                     $statusPensiun = 'sudah_bup';
                     $statusText = 'Sudah Mencapai BUP';

@@ -200,12 +200,12 @@
 }
 
 /* 8. Aturan Media Print khusus dokumen A4 */
-@media print {
-    @page {
-        margin: 1.0cm 1.8cm 1.0cm 1.8cm;
-        size: a4 portrait;
-    }
+@page {
+    margin: 1.0cm 1.8cm 1.0cm 1.8cm;
+    size: a4 portrait;
+}
 
+@media print {
     body {
         background: #ffffff !important;
         padding: 0 !important;

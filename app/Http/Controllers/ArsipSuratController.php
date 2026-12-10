@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\ArsipSurat;
 use App\Services\SuratDocxGeneratorService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ArsipSuratController extends Controller
 {

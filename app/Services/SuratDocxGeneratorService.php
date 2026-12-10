@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Collection;
+use PhpOffice\PhpWord\Element\Section;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\Settings;
@@ -931,7 +932,7 @@ class SuratDocxGeneratorService
     {
         $base = basename($fileName);
         $clean = preg_replace('/[^A-Za-z0-9._-]/', '_', $base) ?: 'dokumen';
-        $clean = preg_replace('/_+/', '_', $clean);
+        $clean = preg_replace('/_+/', '_', $clean) ?? $clean;
 
         if (!str_ends_with(strtolower($clean), '.docx')) {
             $clean .= '.docx';
@@ -951,7 +952,7 @@ class SuratDocxGeneratorService
         return $phpWord;
     }
 
-    private function addKeyValueTable($section, array $rows): void
+    private function addKeyValueTable(Section $section, array $rows): void
     {
         $pLeft = ['alignment' => Jc::START, 'spaceBefore' => 0, 'spaceAfter' => 0, 'lineHeight' => 1.25];
         $table = $section->addTable([
@@ -971,7 +972,7 @@ class SuratDocxGeneratorService
         }
     }
 
-    private function addRightSignatureBlock($section, string $jabatanTitle, string $namaPejabat, string $nipPejabat, ?string $tanggalLine = null): void
+    private function addRightSignatureBlock(Section $section, string $jabatanTitle, string $namaPejabat, string $nipPejabat, ?string $tanggalLine = null): void
     {
         $pCenter = ['alignment' => Jc::CENTER, 'spaceBefore' => 0, 'spaceAfter' => 0, 'lineHeight' => 1.25];
         $section->addText('', [], ['spaceBefore' => 120, 'spaceAfter' => 40]);
@@ -990,7 +991,7 @@ class SuratDocxGeneratorService
         $ttdCell->addText('NIP. ' . $nipPejabat, ['size' => 10.5], $pCenter);
     }
 
-    private function addMonitoringKasubbagSignature($section, string $tglCetak): void
+    private function addMonitoringKasubbagSignature(Section $section, string $tglCetak): void
     {
         $pCenter = ['alignment' => Jc::CENTER, 'spaceBefore' => 0, 'spaceAfter' => 0, 'lineHeight' => 1.2];
         $section->addText('', [], ['spaceBefore' => 140, 'spaceAfter' => 40]);

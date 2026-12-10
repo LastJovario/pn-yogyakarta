@@ -30,7 +30,7 @@ class DocxExportTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->expectedKopsuratSha = hash_file('sha256', public_path('assets/images/KOPSURAT.jpg'));
+        $this->expectedKopsuratSha = (string) hash_file('sha256', public_path('assets/images/KOPSURAT.jpg'));
     }
 
     protected function tearDown(): void
@@ -103,7 +103,7 @@ class DocxExportTest extends TestCase
 
         // Pastikan tidak ada duplikasi arsip dan PDF tetap utuh
         $this->assertSame(1, ArsipSurat::where('jenis_surat', 'KENAIKAN_PANGKAT')->count());
-        $arsipMerged = $arsipAfterPdf->fresh();
+        $arsipMerged = $arsipAfterPdf->fresh() ?? $arsipAfterPdf;
         $this->assertSame($pdfPath, $arsipMerged->file_path_pdf);
         $this->assertNotEmpty($arsipMerged->file_path_docx);
         $this->filesToCleanup[] = storage_path('app/public/' . $arsipMerged->file_path_docx);
@@ -127,7 +127,7 @@ class DocxExportTest extends TestCase
         ]);
 
         $pengajuan->update(['uraian_tugas_ringkas' => null]);
-        $resUraianFallback = $this->actingAs($operator)->get(route('kppi.docx.uraian-tugas', [$pengajuan->fresh(), 'archive' => 0]));
+        $resUraianFallback = $this->actingAs($operator)->get(route('kppi.docx.uraian-tugas', [$pengajuan->fresh() ?? $pengajuan, 'archive' => 0]));
         $resUraianFallback->assertStatus(200);
         $this->assertDocxResponseValid($resUraianFallback, 'Surat_Uraian_Tugas_KPPI_', [
             'Melaksanakan tugas pokok dan fungsi sesuai jabatan',
@@ -233,7 +233,7 @@ class DocxExportTest extends TestCase
         ]);
 
         $this->assertSame(1, ArsipSurat::where('jenis_surat', 'PENSIUN')->count());
-        $arsipDpcpFresh = $arsipDpcp->fresh();
+        $arsipDpcpFresh = $arsipDpcp->fresh() ?? $arsipDpcp;
         $this->assertSame($pdfDpcpPath, $arsipDpcpFresh->file_path_pdf);
         $this->assertNotEmpty($arsipDpcpFresh->file_path_docx);
         $this->filesToCleanup[] = storage_path('app/public/' . $arsipDpcpFresh->file_path_docx);
@@ -253,7 +253,7 @@ class DocxExportTest extends TestCase
             'nama_bank_taspen' => null,
             'alamat_setelah_pensiun' => '',
         ]);
-        $resDpcpEmpty = $this->actingAs($operator)->get(route('pensiun.docx.dpcp', [$pengajuan->fresh(), 'archive' => 0]));
+        $resDpcpEmpty = $this->actingAs($operator)->get(route('pensiun.docx.dpcp', [$pengajuan->fresh() ?? $pengajuan, 'archive' => 0]));
         $resDpcpEmpty->assertStatus(200);
         $this->assertDocxResponseValid($resDpcpEmpty, 'DPCP_Pensiun_', [
             'Tidak ada data tanggungan keluarga yang dicantumkan.',
@@ -484,6 +484,9 @@ class DocxExportTest extends TestCase
 
         $baseResponse = $response->baseResponse;
         $this->assertInstanceOf(BinaryFileResponse::class, $baseResponse);
+        if (!$baseResponse instanceof BinaryFileResponse) {
+            $this->fail('Respons harus berupa BinaryFileResponse.');
+        }
         $filePath = $baseResponse->getFile()->getPathname();
         $this->assertFileExists($filePath);
         $this->assertGreaterThan(10000, filesize($filePath));
@@ -498,7 +501,7 @@ class DocxExportTest extends TestCase
         $foundKopsurat = false;
         $xmlParseErrors = [];
         for ($i = 0; $i < $zip->numFiles; $i++) {
-            $name = $zip->getNameIndex($i);
+            $name = (string) $zip->getNameIndex($i);
             $bytes = (string) $zip->getFromIndex($i);
 
             if (str_starts_with($name, 'word/media/')) {

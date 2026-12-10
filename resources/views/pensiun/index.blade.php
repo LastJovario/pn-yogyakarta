@@ -20,7 +20,11 @@
             <a href="{{ route('pensiun.create') }}" class="btn btn-pn-primary btn-sm shadow-sm">
                 <i class="bi bi-plus-circle-fill me-1"></i> Inisiasi / Ajukan Pensiun
             </a>
-            @if(Auth::user()->isPensiunStaff())
+            @php
+                /** @var \App\Models\User|null $authUser */
+                $authUser = \Illuminate\Support\Facades\Auth::user();
+            @endphp
+            @if($authUser && $authUser->isPensiunStaff())
                 <a href="{{ route('pensiun.approval.index') }}" class="btn btn-pn-gold btn-sm shadow-sm">
                     <i class="bi bi-shield-fill-check me-1"></i> Antrean &amp; Tracking
                 </a>

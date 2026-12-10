@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\KeluargaPensiun;
 use App\Models\Pegawai;
 use App\Models\PengajuanPensiun;
+use App\Models\User;
 use App\Services\PensiunRuleEngineService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -75,7 +76,7 @@ class StorePengajuanPensiunRequest extends FormRequest
                 }
 
                 $user = $this->user();
-                if ($user && !$user->isPensiunStaff()) {
+                if ($user instanceof User && !$user->isPensiunStaff()) {
                     if (!$pegawai->user_id || (int) $pegawai->user_id !== (int) $user->id) {
                         $validator->errors()->add('pegawai_id', 'Anda hanya dapat mengajukan pensiun untuk data pegawai milik Anda sendiri.');
 

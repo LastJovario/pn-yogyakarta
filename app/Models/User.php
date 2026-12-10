@@ -10,6 +10,15 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $username
+ * @property string $email
+ * @property string $password
+ * @property string|null $role
+ * @property-read Pegawai|null $pegawai
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

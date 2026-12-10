@@ -69,7 +69,7 @@ class DokumenPensiun extends Model
             self::STATUS_MENUNGGU_VERIFIKASI => 'Menunggu Verifikasi',
             self::STATUS_VALID => 'Valid',
             self::STATUS_REVISI => 'Perlu Revisi',
-            default => $this->status_verifikasi,
+            default => (string) ($this->status_verifikasi ?? '-'),
         };
     }
 

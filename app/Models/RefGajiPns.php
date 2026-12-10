@@ -49,7 +49,7 @@ class RefGajiPns extends Model
 
     public function getGajiFormattedAttribute(): string
     {
-        return 'Rp ' . number_format($this->gaji_pokok ?? 0, 0, ',', '.');
+        return 'Rp ' . number_format((float) ($this->gaji_pokok ?? 0), 0, ',', '.');
     }
 }
 

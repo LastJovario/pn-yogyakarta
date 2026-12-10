@@ -1,3 +1,7 @@
+@php
+    /** @var \App\Models\User|null $authUser */
+    $authUser = \Illuminate\Support\Facades\Auth::user();
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -48,9 +52,9 @@
 
         <div class="d-flex align-items-center gap-3">
             <div class="d-none d-md-block text-end">
-                <div class="text-white fw-semibold small">{{ Auth::user()->name ?? 'User PN' }}</div>
+                <div class="text-white fw-semibold small">{{ $authUser->name ?? 'User PN' }}</div>
                 <span class="badge bg-warning text-dark text-uppercase px-2 py-0" style="font-size: 0.65rem;">
-                    {{ Auth::user()->role ?? 'Admin' }}
+                    {{ $authUser->role ?? 'Admin' }}
                 </span>
             </div>
             <div class="dropdown">
@@ -59,8 +63,8 @@
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                     <li class="px-3 py-2 border-bottom">
-                        <div class="fw-bold small">{{ Auth::user()->name ?? 'User' }}</div>
-                        <small class="text-muted">{{ Auth::user()->email ?? '' }}</small>
+                        <div class="fw-bold small">{{ $authUser->name ?? 'User' }}</div>
+                        <small class="text-muted">{{ $authUser->email ?? '' }}</small>
                     </li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST" id="logoutForm">
@@ -132,7 +136,7 @@
                     <i class="bi bi-file-earmark-plus-fill"></i> Ajukan / Cek KPPI
                 </a>
             </li>
-            @if(Auth::user() && Auth::user()->isKppiStaff())
+            @if($authUser && $authUser->isKppiStaff())
             <li class="nav-item">
                 <a class="nav-link {{ request()->routeIs('kppi.approval.*') ? 'active' : '' }}" href="{{ route('kppi.approval.index') }}">
                     <i class="bi bi-patch-check-fill"></i> Antrean & Tracking KPPI
@@ -151,7 +155,7 @@
                     <i class="bi bi-file-earmark-plus"></i> Ajukan / Inisiasi Pensiun
                 </a>
             </li>
-            @if(Auth::user() && Auth::user()->isPensiunStaff())
+            @if($authUser && $authUser->isPensiunStaff())
             <li class="nav-item">
                 <a class="nav-link {{ request()->routeIs('pensiun.approval.*') ? 'active' : '' }}" href="{{ route('pensiun.approval.index') }}">
                     <i class="bi bi-shield-fill-check"></i> Antrean & Tracking Pensiun
@@ -196,6 +200,13 @@
     <!-- SweetAlert2 JS -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+    <div id="appFlashData"
+        class="d-none"
+        data-success="{{ session('success') ?? '' }}"
+        data-error="{{ session('error') ?? '' }}"
+        data-info="{{ session('info') ?? '' }}"
+        data-errors="{{ json_encode($errors->all()) }}"></div>
+
     <script>
         // Sidebar toggle for mobile view
         document.getElementById('sidebarToggle')?.addEventListener('click', function () {
@@ -203,42 +214,64 @@
         });
 
         // Flash message handling using SweetAlert2
-        @if(session('success'))
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: "{{ session('success') }}",
-                confirmButtonColor: '#004d20',
-                timer: 3500
-            });
-        @endif
+        (function () {
+            const flashEl = document.getElementById('appFlashData');
+            if (!flashEl) return;
 
-        @if(session('error'))
-            Swal.fire({
-                icon: 'error',
-                title: 'Terjadi Kesalahan!',
-                text: "{{ session('error') }}",
-                confirmButtonColor: '#d33'
-            });
-        @endif
+            const successMsg = flashEl.dataset.success;
+            const errorMsg = flashEl.dataset.error;
+            const infoMsg = flashEl.dataset.info;
+            let validationErrors = [];
+            try {
+                validationErrors = JSON.parse(flashEl.dataset.errors || '[]');
+            } catch (e) {
+                validationErrors = [];
+            }
 
-        @if(session('info'))
-            Swal.fire({
-                icon: 'info',
-                title: 'Informasi',
-                text: "{{ session('info') }}",
-                confirmButtonColor: '#004d20'
-            });
-        @endif
+            if (successMsg) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: successMsg,
+                    confirmButtonColor: '#004d20',
+                    timer: 3500
+                });
+            }
 
-        @if($errors->any())
-            Swal.fire({
-                icon: 'warning',
-                title: 'Perhatian Form Input!',
-                html: '<ul class="text-start mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>',
-                confirmButtonColor: '#004d20'
-            });
-        @endif
+            if (errorMsg) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi Kesalahan!',
+                    text: errorMsg,
+                    confirmButtonColor: '#d33'
+                });
+            }
+
+            if (infoMsg) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Informasi',
+                    text: infoMsg,
+                    confirmButtonColor: '#004d20'
+                });
+            }
+
+            if (Array.isArray(validationErrors) && validationErrors.length > 0) {
+                const listEl = document.createElement('ul');
+                listEl.className = 'text-start mb-0';
+                validationErrors.forEach(function (err) {
+                    const li = document.createElement('li');
+                    li.textContent = err;
+                    listEl.appendChild(li);
+                });
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Perhatian Form Input!',
+                    html: listEl.outerHTML,
+                    confirmButtonColor: '#004d20'
+                });
+            }
+        })();
 
         // Helper konfirmasi hapus data
         function confirmDelete(formId, itemName) {
@@ -253,10 +286,16 @@
                 cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    document.getElementById(formId).submit();
+                    document.getElementById(formId)?.submit();
                 }
             });
         }
+
+        document.addEventListener('click', function (event) {
+            const btn = event.target.closest('[data-delete-form]');
+            if (!btn) return;
+            confirmDelete(btn.getAttribute('data-delete-form'), btn.getAttribute('data-delete-name') || '');
+        });
     </script>
     @stack('scripts')
 </body>

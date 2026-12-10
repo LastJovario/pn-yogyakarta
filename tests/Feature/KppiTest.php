@@ -238,7 +238,7 @@ class KppiTest extends TestCase
 
             // 1. Masa kerja < 12 bulan
             $pelaksana->update(['tmt_pangkat_terakhir' => '2026-04-01', 'status_hukdis' => false]);
-            $resTenure = $this->engine->evaluate($pelaksana->fresh(), [
+            $resTenure = $this->engine->evaluate($pelaksana->fresh() ?? $pelaksana, [
                 'jenjang_ijazah_baru' => 'S1_D4',
                 'jenis_pembiayaan' => 'IZIN_BELAJAR',
                 'nilai_skp_tahun_1' => 'Baik',
@@ -249,7 +249,7 @@ class KppiTest extends TestCase
 
             // 2. SKP tidak Baik
             $pelaksana->update(['tmt_pangkat_terakhir' => '2022-04-01', 'status_hukdis' => false]);
-            $resSkp = $this->engine->evaluate($pelaksana->fresh(), [
+            $resSkp = $this->engine->evaluate($pelaksana->fresh() ?? $pelaksana, [
                 'jenjang_ijazah_baru' => 'S1_D4',
                 'jenis_pembiayaan' => 'IZIN_BELAJAR',
                 'nilai_skp_tahun_1' => 'Butuh Perbaikan',
@@ -260,7 +260,7 @@ class KppiTest extends TestCase
 
             // 3. Status Hukdis aktif
             $pelaksana->update(['status_hukdis' => true]);
-            $resHukdis = $this->engine->evaluate($pelaksana->fresh(), [
+            $resHukdis = $this->engine->evaluate($pelaksana->fresh() ?? $pelaksana, [
                 'jenjang_ijazah_baru' => 'S1_D4',
                 'jenis_pembiayaan' => 'IZIN_BELAJAR',
                 'nilai_skp_tahun_1' => 'Baik',
@@ -374,7 +374,7 @@ class KppiTest extends TestCase
             // 4. Submit berkas (DRAFT -> DIAJUKAN)
             $this->actingAs($ownerUser)->post(route('kppi.submit', $pengajuan))
                 ->assertRedirect(route('kppi.show', $pengajuan));
-            $this->assertSame(PengajuanKppi::STATUS_DIAJUKAN, $pengajuan->fresh()->status_pengajuan);
+            $this->assertSame(PengajuanKppi::STATUS_DIAJUKAN, $pengajuan->fresh()?->status_pengajuan);
 
             // 5. Operator memverifikasi seluruh dokumen wajib -> otomatis masuk VERIFIKASI_OPERATOR
             foreach ($pengajuan->dokumen()->where('is_wajib', true)->get() as $doc) {
@@ -383,13 +383,13 @@ class KppiTest extends TestCase
                     'catatan_verifikator' => 'Sesuai asli',
                 ])->assertRedirect(route('kppi.review', $pengajuan));
             }
-            $this->assertSame(PengajuanKppi::STATUS_VERIFIKASI_OPERATOR, $pengajuan->fresh()->status_pengajuan);
+            $this->assertSame(PengajuanKppi::STATUS_VERIFIKASI_OPERATOR, $pengajuan->fresh()?->status_pengajuan);
 
             // 6. Transisi tidak sah langsung ke DISETUJUI harus ditolak workflow service
             $workflow = app(KppiWorkflowService::class);
             $rejectedInvalidTransition = false;
             try {
-                $workflow->transition($pengajuan->fresh(), PengajuanKppi::STATUS_DISETUJUI, $admin, 'Lompat status');
+                $workflow->transition($pengajuan->fresh() ?? $pengajuan, PengajuanKppi::STATUS_DISETUJUI, $admin, 'Lompat status');
             } catch (DomainException $e) {
                 $rejectedInvalidTransition = true;
                 $this->assertStringContainsString('tidak diizinkan', $e->getMessage());
@@ -424,7 +424,7 @@ class KppiTest extends TestCase
                 'catatan' => 'SK KPPI Terbit',
             ])->assertRedirect();
 
-            $this->assertSame(PengajuanKppi::STATUS_DISETUJUI, $pengajuan->fresh()->status_pengajuan);
+            $this->assertSame(PengajuanKppi::STATUS_DISETUJUI, $pengajuan->fresh()?->status_pengajuan);
             $this->assertGreaterThanOrEqual(7, $pengajuan->logApproval()->count());
 
             // 8. Verifikasi generator PDF resmi (Surat Pengantar & Uraian Tugas)

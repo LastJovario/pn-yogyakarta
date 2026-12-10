@@ -4,18 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\ArsipSurat;
 use App\Models\Pegawai;
-use App\Models\RefGajiPns;
 use App\Services\SuratDocxGeneratorService;
 use App\Services\SuratLetterheadService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\SimpleType\Jc;
 use PhpOffice\PhpWord\SimpleType\JcTable;
-use PhpOffice\PhpWord\IOFactory;
 
 class SuratKgbController extends Controller
 {
@@ -32,7 +29,7 @@ class SuratKgbController extends Controller
         }
 
         // Generate nomor surat default format PN Yogyakarta: W12-U1/   /KP.04.2/MM/YYYY
-        $romawiBulan = $this->getRomawi(date('n'));
+        $romawiBulan = $this->getRomawi((int) date('n'));
         $tahun = date('Y');
         $defaultNomorSurat = "W12-U1/     /KP.04.2/{$romawiBulan}/{$tahun}";
 
@@ -65,7 +62,7 @@ class SuratKgbController extends Controller
                 'defaultFont' => 'sans-serif',
             ]);
 
-        $fileName = 'KGB_' . preg_replace('/[^A-Za-z0-9]/', '_', $data['pegawai']->nip) . '_' . date('Ymd_His') . '.pdf';
+        $fileName = 'KGB_' . (preg_replace('/[^A-Za-z0-9]/', '_', (string) $data['pegawai']->nip) ?? 'tanpa_nip') . '_' . date('Ymd_His') . '.pdf';
         $relativeFolder = 'surat_kgb';
         $fullFolderPath = storage_path('app/public/' . $relativeFolder);
 
@@ -77,7 +74,7 @@ class SuratKgbController extends Controller
         $pdf->save(storage_path('app/public/' . $pdfFilePath));
 
         // Simpan / catat ke arsip_surat
-        $arsip = ArsipSurat::create([
+        ArsipSurat::create([
             'nomor_surat' => $data['nomor_surat'],
             'jenis_surat' => 'KGB',
             'perihal' => 'Pemberitahuan Kenaikan Gaji Berkala a.n. ' . $data['pegawai']->nama_lengkap,
@@ -262,7 +259,7 @@ class SuratKgbController extends Controller
         $noTembusan = 1;
         $pTembusan = ['alignment' => Jc::START, 'spaceBefore' => 0, 'spaceAfter' => 0, 'lineHeight' => 1.3];
         foreach ($tembusanArr as $t) {
-            $trimmed = trim(preg_replace('/^[0-9]+[\.\)]\s*/', '', $t));
+            $trimmed = trim((string) preg_replace('/^[0-9]+[\.\)]\s*/', '', $t));
             if (!empty($trimmed)) {
                 $tembusanTable->addRow();
                 $tembusanTable->addCell(265)->addText($noTembusan++ . '.', ['size' => 8.5], $pTembusan);
@@ -270,7 +267,7 @@ class SuratKgbController extends Controller
             }
         }
 
-        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($data['pegawai']->nip ?: 'tanpa_nip'));
+        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($data['pegawai']->nip ?: 'tanpa_nip')) ?? 'tanpa_nip';
         $fileNameDocx = 'KGB_' . $nipSlug . '_' . date('Ymd_His') . '.docx';
         $relativeFolder = 'surat_kgb';
         $docxFilePath = $relativeFolder . '/' . $fileNameDocx;
@@ -351,7 +348,7 @@ class SuratKgbController extends Controller
             'tanggal_surat_raw' => $validated['tanggal_surat'],
             'tanggal_surat_formatted' => $this->formatTanggalIndo($tglSurat),
             'gaji_pokok_lama' => (float) $validated['gaji_pokok_lama'],
-            'gaji_pokok_lama_formatted' => 'Rp ' . number_format($validated['gaji_pokok_lama'], 0, ',', '.'),
+            'gaji_pokok_lama_formatted' => 'Rp ' . number_format((float) $validated['gaji_pokok_lama'], 0, ',', '.'),
             'mkg_lama_tahun' => (int) $validated['mkg_lama_tahun'],
             'mkg_lama_bulan' => (int) $validated['mkg_lama_bulan'],
             'tmt_lama_formatted' => $tmtLama ? $this->formatTanggalIndo($tmtLama) : '-',
@@ -361,7 +358,7 @@ class SuratKgbController extends Controller
             'mkg_baru_tahun' => (int) $validated['mkg_baru_tahun'],
             'mkg_baru_bulan' => (int) $validated['mkg_baru_bulan'],
             'gaji_pokok_baru' => (float) $validated['gaji_pokok_baru'],
-            'gaji_pokok_baru_formatted' => 'Rp ' . number_format($validated['gaji_pokok_baru'], 0, ',', '.'),
+            'gaji_pokok_baru_formatted' => 'Rp ' . number_format((float) $validated['gaji_pokok_baru'], 0, ',', '.'),
             'tmt_baru_raw' => $validated['tmt_kgb_baru'],
             'tmt_baru_formatted' => $this->formatTanggalIndo($tmtBaru),
             'pejabat_an' => ($validated['pejabat_tipe'] === 'sekretaris'),

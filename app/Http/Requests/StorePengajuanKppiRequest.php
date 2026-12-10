@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Pegawai;
 use App\Models\RefAturanKppi;
+use App\Models\User;
 use App\Services\KppiRuleEngineService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -69,7 +70,7 @@ class StorePengajuanKppiRequest extends FormRequest
                 }
 
                 $user = $this->user();
-                if ($user && !$user->isKppiStaff()) {
+                if ($user instanceof User && !$user->isKppiStaff()) {
                     if (!$pegawai->user_id || (int) $pegawai->user_id !== (int) $user->id) {
                         $validator->errors()->add('pegawai_id', 'Anda hanya diperbolehkan membuat pengajuan KPPI untuk data pegawai milik Anda sendiri.');
 

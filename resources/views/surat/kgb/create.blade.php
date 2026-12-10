@@ -236,6 +236,8 @@
 <script>
     let currentPegawaiGolongan = '';
 
+    const pegawaiDetailUrlTemplate = "{{ route('pegawai.api.detail', ['id' => '__PEGAWAI_ID__']) }}";
+
     const ketuaData = {
         nama: "{{ $ketua->nama_lengkap ?? 'Dr. H. Bambang Pramono, S.H., M.Hum.' }}",
         nip: "{{ $ketua->nip_formatted ?? '19680512 199303 1 002' }}",
@@ -267,7 +269,7 @@
 
             // Panggil API Detail untuk data otomatis dan kalkulasi
             $.ajax({
-                url: `/pegawai-api/${pegawaiId}`,
+                url: pegawaiDetailUrlTemplate.replace('__PEGAWAI_ID__', encodeURIComponent(pegawaiId)),
                 type: 'GET',
                 beforeSend: function() {
                     Swal.showLoading();

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\DokumenPensiun;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -10,7 +11,9 @@ class VerifyDokumenPensiunRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null && $this->user()->hasRole(['admin', 'operator']);
+        $user = $this->user();
+
+        return $user instanceof User && $user->hasRole(['admin', 'operator']);
     }
 
     public function rules(): array

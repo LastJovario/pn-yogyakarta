@@ -279,7 +279,7 @@ class PegawaiController extends Controller
                 'mkg_baru_tahun' => $mkgBaruTahun,
                 'mkg_baru_bulan' => $mkgBaruBulan,
                 'gaji_pokok_baru' => (float) $gajiPokokBaru,
-                'gaji_pokok_baru_formatted' => 'Rp ' . number_format($gajiPokokBaru, 0, ',', '.'),
+                'gaji_pokok_baru_formatted' => 'Rp ' . number_format((float) $gajiPokokBaru, 0, ',', '.'),
                 'tmt_kgb_baru' => $tmtBaru,
                 'dasar_hukum' => $refGajiBaru ? $refGajiBaru->dasar_hukum : 'PP No. 5 Tahun 2024',
             ]

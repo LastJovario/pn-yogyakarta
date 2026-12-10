@@ -18,7 +18,11 @@
             <a href="{{ route('kppi.create') }}" class="btn btn-pn-primary btn-sm shadow-sm">
                 <i class="bi bi-plus-circle-fill me-1"></i> Cek Kelayakan &amp; Ajukan KPPI
             </a>
-            @if(Auth::user()->isKppiStaff())
+            @php
+                /** @var \App\Models\User|null $authUser */
+                $authUser = \Illuminate\Support\Facades\Auth::user();
+            @endphp
+            @if($authUser && $authUser->isKppiStaff())
                 <a href="{{ route('kppi.approval.index') }}" class="btn btn-pn-gold btn-sm shadow-sm">
                     <i class="bi bi-patch-check-fill me-1"></i> Antrean &amp; Tracking
                 </a>

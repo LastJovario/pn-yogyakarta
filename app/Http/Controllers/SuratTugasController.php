@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Auth;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\SimpleType\Jc;
 use PhpOffice\PhpWord\SimpleType\JcTable;
-use PhpOffice\PhpWord\IOFactory;
 
 class SuratTugasController extends Controller
 {
@@ -21,7 +20,7 @@ class SuratTugasController extends Controller
     {
         $pegawaiList = Pegawai::aktif()->orderBy('nama_lengkap', 'asc')->get();
 
-        $romawiBulan = $this->getRomawi(date('n'));
+        $romawiBulan = $this->getRomawi((int) date('n'));
         $tahun = date('Y');
         $defaultNomorSurat = "    /KPN.W13.U1/ST.KP7.1/{$romawiBulan}/{$tahun}";
 

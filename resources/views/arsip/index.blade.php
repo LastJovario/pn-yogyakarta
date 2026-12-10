@@ -115,7 +115,7 @@
                                             <i class="bi bi-file-earmark-word-fill"></i> DOCX
                                         </a>
                                     @endif
-                                    <button type="button" class="btn btn-outline-danger" title="Hapus Catatan Arsip" onclick="confirmDelete('delete-arsip-{{ $arsip->id }}', 'Surat No. {{ addslashes($arsip->nomor_surat) }}')">
+                                    <button type="button" class="btn btn-outline-danger" title="Hapus Catatan Arsip" data-delete-form="delete-arsip-{{ $arsip->id }}" data-delete-name="Surat No. {{ $arsip->nomor_surat }}">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>

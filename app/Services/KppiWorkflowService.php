@@ -142,7 +142,7 @@ class KppiWorkflowService
                 'catatan' => $catatan,
             ]);
 
-            return $pengajuan->fresh(['pegawai', 'dokumen', 'logApproval.actor']);
+            return $pengajuan->fresh(['pegawai', 'dokumen', 'logApproval.actor']) ?? $pengajuan;
         });
     }
 
@@ -179,7 +179,7 @@ class KppiWorkflowService
                 );
             }
 
-            return $dokumen->fresh(['verifikator']);
+            return $dokumen->fresh(['verifikator']) ?? $dokumen;
         });
     }
 }

@@ -42,9 +42,10 @@ class AuthController extends Controller
 
         if ($authAttempt) {
             $request->session()->regenerate();
+            $user = $this->authUser();
 
             return redirect()->intended(route('dashboard'))
-                ->with('success', 'Selamat datang di Aplikasi Internal Pengadilan Negeri Yogyakarta, ' . Auth::user()->name . '!');
+                ->with('success', 'Selamat datang di Aplikasi Internal Pengadilan Negeri Yogyakarta, ' . $user->name . '!');
         }
 
         return back()->withErrors([

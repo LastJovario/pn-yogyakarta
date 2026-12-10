@@ -17,13 +17,16 @@ use App\Services\SuratDocxGeneratorService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use DomainException;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use PhpOffice\PhpWord\PhpWord;
 
 class KppiController extends Controller
 {
@@ -41,7 +44,7 @@ class KppiController extends Controller
      */
     public function index(Request $request)
     {
-        $user = Auth::user();
+        $user = $this->authUser();
         $query = PengajuanKppi::with(['pegawai', 'dokumen', 'submitter']);
 
         if (!$user->isKppiStaff()) {
@@ -125,7 +128,7 @@ class KppiController extends Controller
      */
     public function create(Request $request)
     {
-        $user = Auth::user();
+        $user = $this->authUser();
 
         if ($user->isKppiStaff()) {
             $pegawaiList = Pegawai::aktif()->orderBy('nama_lengkap')->get();
@@ -171,7 +174,7 @@ class KppiController extends Controller
         ]);
 
         $pegawai = Pegawai::findOrFail($validated['pegawai_id']);
-        $user = Auth::user();
+        $user = $this->authUser();
 
         if (!$user->isKppiStaff() && (int) $pegawai->user_id !== (int) $user->id) {
             abort(403, 'Anda tidak berhak memeriksa kelayakan pegawai lain.');
@@ -201,7 +204,7 @@ class KppiController extends Controller
         $pegawai = Pegawai::findOrFail($validated['pegawai_id']);
         $evaluation = $request->evaluationResult ?? $this->ruleEngine->evaluate($pegawai, $validated);
 
-        $user = Auth::user();
+        $user = $this->authUser();
 
         $pengajuan = DB::transaction(function () use ($validated, $pegawai, $evaluation, $user) {
             $pengajuan = PengajuanKppi::create([
@@ -292,6 +295,9 @@ class KppiController extends Controller
         }
 
         $file = $request->file('file');
+        if (!$file instanceof UploadedFile) {
+            return back()->with('error', 'Berkas PDF tidak valid.');
+        }
 
         // Verifikasi signature magic bytes PDF (%PDF-) untuk keamanan ekstra
         $handle = fopen($file->getRealPath(), 'rb');
@@ -374,7 +380,10 @@ class KppiController extends Controller
 
         $downloadName = $pengajuan->nomor_registrasi . '_' . $dokumen->kode_dokumen . '.pdf';
 
-        return Storage::disk('local')->download($dokumen->file_path, $downloadName, [
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk->download($dokumen->file_path, $downloadName, [
             'Content-Type' => 'application/pdf',
             'X-Content-Type-Options' => 'nosniff',
         ]);
@@ -391,7 +400,7 @@ class KppiController extends Controller
             $this->workflow->transition(
                 $pengajuan,
                 PengajuanKppi::STATUS_DIAJUKAN,
-                Auth::user(),
+                $this->authUser(),
                 $request->input('catatan') ?: 'Berkas diajukan untuk verifikasi Operator Kepegawaian.'
             );
 
@@ -434,7 +443,7 @@ class KppiController extends Controller
             $this->workflow->verifyDocument(
                 $dokumen,
                 $request->input('status_verifikasi'),
-                Auth::user(),
+                $this->authUser(),
                 $request->input('catatan_verifikator')
             );
 
@@ -450,7 +459,7 @@ class KppiController extends Controller
      */
     public function approvalQueue(Request $request)
     {
-        if (!Auth::user()->isKppiStaff()) {
+        if (!$this->authUser()->isKppiStaff()) {
             abort(403, 'Halaman antrean persetujuan hanya dapat diakses oleh staf/pejabat kepegawaian.');
         }
 
@@ -520,7 +529,7 @@ class KppiController extends Controller
             $this->workflow->transition(
                 $pengajuan,
                 $target,
-                Auth::user(),
+                $this->authUser(),
                 $validated['catatan'] ?? null,
                 $extra
             );
@@ -550,7 +559,7 @@ class KppiController extends Controller
                 'defaultFont' => 'times',
             ]);
 
-        $fileName = 'Surat_Pengantar_KPPI_' . preg_replace('/[^A-Za-z0-9]/', '_', $pengajuan->pegawai->nip) . '_' . date('Ymd_His') . '.pdf';
+        $fileName = 'Surat_Pengantar_KPPI_' . (preg_replace('/[^A-Za-z0-9]/', '_', (string) $pengajuan->pegawai->nip) ?? 'tanpa_nip') . '_' . date('Ymd_His') . '.pdf';
 
         // Simpan ke arsip sesuai pola proyek existing bila user meminta simpan arsip (default: ya saat download)
         if ($request->boolean('archive', true)) {
@@ -599,7 +608,7 @@ class KppiController extends Controller
         [$data, $nomorSurat, $tanggalSurat] = $this->prepareSuratPengantarData($request, $pengajuan);
 
         $phpWord = $this->docxGenerator->buildKppiSuratPengantar($data);
-        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($pengajuan->pegawai?->nip ?: 'tanpa_nip'));
+        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($pengajuan->pegawai?->nip ?: 'tanpa_nip')) ?? 'tanpa_nip';
         $fileName = 'Surat_Pengantar_KPPI_' . $nipSlug . '_' . date('Ymd_His') . '.docx';
 
         if ($request->boolean('archive', true)) {
@@ -643,7 +652,7 @@ class KppiController extends Controller
                 'defaultFont' => 'times',
             ]);
 
-        $fileName = 'Surat_Uraian_Tugas_KPPI_' . preg_replace('/[^A-Za-z0-9]/', '_', $pengajuan->pegawai->nip) . '_' . date('Ymd_His') . '.pdf';
+        $fileName = 'Surat_Uraian_Tugas_KPPI_' . (preg_replace('/[^A-Za-z0-9]/', '_', (string) $pengajuan->pegawai->nip) ?? 'tanpa_nip') . '_' . date('Ymd_His') . '.pdf';
 
         if ($request->boolean('archive', true)) {
             $relativeFolder = 'surat_kppi';
@@ -688,7 +697,7 @@ class KppiController extends Controller
         [$data, $nomorSurat, $tanggalSurat] = $this->prepareUraianTugasData($request, $pengajuan);
 
         $phpWord = $this->docxGenerator->buildKppiUraianTugas($data);
-        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($pengajuan->pegawai?->nip ?: 'tanpa_nip'));
+        $nipSlug = preg_replace('/[^A-Za-z0-9]/', '_', (string) ($pengajuan->pegawai?->nip ?: 'tanpa_nip')) ?? 'tanpa_nip';
         $fileName = 'Surat_Uraian_Tugas_KPPI_' . $nipSlug . '_' . date('Ymd_His') . '.docx';
 
         if ($request->boolean('archive', true)) {
@@ -715,7 +724,7 @@ class KppiController extends Controller
      */
     public function exportMonitoringPdf(Request $request)
     {
-        if (!Auth::user()->isKppiStaff()) {
+        if (!$this->authUser()->isKppiStaff()) {
             abort(403, 'Ekspor laporan monitoring KPPI hanya untuk staf/admin kepegawaian.');
         }
 
@@ -735,7 +744,7 @@ class KppiController extends Controller
      */
     public function exportMonitoringDocx(Request $request)
     {
-        if (!Auth::user()->isKppiStaff()) {
+        if (!$this->authUser()->isKppiStaff()) {
             abort(403, 'Ekspor laporan monitoring KPPI hanya untuk staf/admin kepegawaian.');
         }
 
@@ -788,7 +797,7 @@ class KppiController extends Controller
         $tanggalSurat = Carbon::today();
 
         $uraianList = collect(preg_split('/\r\n|\r|\n/', (string) $pengajuan->uraian_tugas_ringkas))
-            ->map(fn ($line) => trim(preg_replace('/^[0-9]+[\.\)]\s*/', '', (string) $line)))
+            ->map(fn ($line) => trim((string) preg_replace('/^[0-9]+[\.\)]\s*/', '', (string) $line)))
             ->filter()
             ->values();
 
@@ -837,7 +846,7 @@ class KppiController extends Controller
     }
 
     private function archiveKppiDocx(
-        $phpWord,
+        PhpWord $phpWord,
         string $fileName,
         PengajuanKppi $pengajuan,
         string $nomorSurat,
@@ -891,7 +900,7 @@ class KppiController extends Controller
      */
     public function exportMonitoringCsv(Request $request)
     {
-        if (!Auth::user()->isKppiStaff()) {
+        if (!$this->authUser()->isKppiStaff()) {
             abort(403, 'Ekspor laporan monitoring KPPI hanya untuk staf/admin kepegawaian.');
         }
 
@@ -915,6 +924,9 @@ class KppiController extends Controller
 
         return response()->streamDownload(function () use ($rows): void {
             $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
             // UTF-8 BOM agar Excel Windows membaca karakter dengan benar
             fwrite($out, "\xEF\xBB\xBF");
 
@@ -977,14 +989,14 @@ class KppiController extends Controller
             PengajuanKppi::STATUS_PROSES_MA_BKN,
             PengajuanKppi::STATUS_DISETUJUI => $this->authorize('trackExternal', $pengajuan),
             PengajuanKppi::STATUS_PERBAIKAN,
-            PengajuanKppi::STATUS_DITOLAK => $this->authorizeAnyStaff($pengajuan),
+            PengajuanKppi::STATUS_DITOLAK => $this->authorizeAnyStaff(),
             default => abort(403, 'Aksi transisi tidak diizinkan.'),
         };
     }
 
-    private function authorizeAnyStaff(PengajuanKppi $pengajuan): void
+    private function authorizeAnyStaff(): void
     {
-        if (!Auth::user()->isKppiStaff()) {
+        if (!$this->authUser()->isKppiStaff()) {
             abort(403, 'Hanya operator/pejabat kepegawaian yang dapat mengembalikan atau menolak pengajuan.');
         }
     }

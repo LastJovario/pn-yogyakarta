@@ -132,7 +132,7 @@ class PensiunWorkflowService
                 'catatan' => $catatan,
             ]);
 
-            return $pengajuan->fresh(['pegawai', 'keluarga', 'dokumen', 'logApproval.actor']);
+            return $pengajuan->fresh(['pegawai', 'keluarga', 'dokumen', 'logApproval.actor']) ?? $pengajuan;
         });
     }
 
@@ -164,7 +164,7 @@ class PensiunWorkflowService
                 );
             }
 
-            return $dokumen->fresh(['verifikator']);
+            return $dokumen->fresh(['verifikator']) ?? $dokumen;
         });
     }
 }

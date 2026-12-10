@@ -6,7 +6,6 @@ use App\Models\ArsipSurat;
 use App\Models\Pegawai;
 use App\Models\RefGajiPns;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {

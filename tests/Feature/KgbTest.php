@@ -35,8 +35,7 @@ class KgbTest extends TestCase
 
     public function test_login_and_access_dashboard()
     {
-        $user = User::where('username', 'admin')->first();
-        $this->assertNotNull($user);
+        $user = User::where('username', 'admin')->firstOrFail();
 
         $response = $this->actingAs($user)->get('/dashboard');
         $response->assertStatus(200);
@@ -46,9 +45,8 @@ class KgbTest extends TestCase
 
     public function test_pegawai_api_detail_and_kgb_calculation()
     {
-        $user = User::where('username', 'admin')->first();
-        $pegawai = Pegawai::where('nip', '199406222019031004')->first(); // Dimas Suryo (III/a, MKG 4 th)
-        $this->assertNotNull($pegawai);
+        $user = User::where('username', 'admin')->firstOrFail();
+        $pegawai = Pegawai::where('nip', '199406222019031004')->firstOrFail(); // Dimas Suryo (III/a, MKG 4 th)
 
         $response = $this->actingAs($user)->getJson('/pegawai-api/' . $pegawai->id);
         $response->assertStatus(200);
@@ -63,8 +61,8 @@ class KgbTest extends TestCase
 
     public function test_generate_pdf_kgb()
     {
-        $user = User::where('username', 'admin')->first();
-        $pegawai = Pegawai::where('nip', '199406222019031004')->first();
+        $user = User::where('username', 'admin')->firstOrFail();
+        $pegawai = Pegawai::where('nip', '199406222019031004')->firstOrFail();
 
         $response = $this->actingAs($user)->post('/surat/kgb/pdf', [
             'pegawai_id' => $pegawai->id,
@@ -98,8 +96,8 @@ class KgbTest extends TestCase
 
     public function test_generate_docx_kgb()
     {
-        $user = User::where('username', 'admin')->first();
-        $pegawai = Pegawai::where('nip', '199406222019031004')->first();
+        $user = User::where('username', 'admin')->firstOrFail();
+        $pegawai = Pegawai::where('nip', '199406222019031004')->firstOrFail();
 
         $response = $this->actingAs($user)->post('/surat/kgb/docx', [
             'pegawai_id' => $pegawai->id,
@@ -133,7 +131,7 @@ class KgbTest extends TestCase
 
     public function test_pegawai_crud()
     {
-        $user = User::where('username', 'admin')->first();
+        $user = User::where('username', 'admin')->firstOrFail();
 
         // 1. Tambah Pegawai (Create)
         $storeRes = $this->actingAs($user)->post('/pegawai', [
@@ -157,7 +155,7 @@ class KgbTest extends TestCase
             'gaji_pokok_terakhir' => 2873500, // III/a MKG 2
         ]);
 
-        $created = Pegawai::where('nip', '199501012020121001')->first();
+        $created = Pegawai::where('nip', '199501012020121001')->firstOrFail();
 
         // 2. Edit Pegawai (Update)
         $updateRes = $this->actingAs($user)->put('/pegawai/' . $created->id, [
@@ -190,8 +188,8 @@ class KgbTest extends TestCase
 
     public function test_surat_tugas_generation()
     {
-        $user = User::where('username', 'admin')->first();
-        $pegawai = Pegawai::first();
+        $user = User::where('username', 'admin')->firstOrFail();
+        $pegawai = Pegawai::firstOrFail();
 
         $res = $this->actingAs($user)->post('/surat/tugas/pdf', [
             'nomor_surat' => 'W12-U1/050/ST/KP.01.1/IX/2026',
@@ -214,7 +212,7 @@ class KgbTest extends TestCase
 
     public function test_surat_tugas_pdf_embeds_logo_image()
     {
-        $pegawai = Pegawai::first();
+        $pegawai = Pegawai::firstOrFail();
 
         $html = view('surat.tugas.pdf', [
             'nomor_surat' => 'W12-U1/051/ST/KP.01.1/IX/2026',
@@ -242,7 +240,7 @@ class KgbTest extends TestCase
 
     public function test_surat_tugas_official_format_hybrid()
     {
-        $user = User::where('username', 'admin')->first();
+        $user = User::where('username', 'admin')->firstOrFail();
         $pegawais = Pegawai::take(2)->get();
 
         $payload = [
@@ -280,7 +278,7 @@ class KgbTest extends TestCase
 
     public function test_monitoring_kgb_and_pensiun_pages_and_pdf_exports()
     {
-        $user = User::where('username', 'admin')->first();
+        $user = User::where('username', 'admin')->firstOrFail();
 
         // Test Monitoring KGB page
         $resKgb = $this->actingAs($user)->get('/monitoring/kgb');
@@ -307,7 +305,7 @@ class KgbTest extends TestCase
         Carbon::setTestNow('2026-11-10');
 
         try {
-            $user = User::where('username', 'admin')->first();
+            $user = User::where('username', 'admin')->firstOrFail();
             $pegawai = Pegawai::aktif()->firstOrFail();
             $pegawai->update([
                 'tanggal_lahir' => '1972-01-15',
